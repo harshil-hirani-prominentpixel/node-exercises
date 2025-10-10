@@ -1,7 +1,6 @@
-import NextFunction from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 const path = require('path');
 
-const express = require("express");
 const bodyParser = require("body-parser");
 
 const errorController = require('./controllers/error');
@@ -31,10 +30,10 @@ app.use(errorController.get404);
 
 sequelize
   .sync()
-  .then((result) => {
-    // console.log(result);
+  .then((result: any) => {
+    console.log(result);
     app.listen(3000);
   })
-  .catch((err) => {
+  .catch((err: any) => {
     console.log(err);
   });
