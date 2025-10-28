@@ -1,17 +1,18 @@
-import express, { Request, Response } from 'express';
-import User from './common/models/user.model';
+import express, { Application, urlencoded } from "express";
+import { Sequelize } from "sequelize";
+import user from './routes/user.routes';
+import auth from './routes/auth.routes';
+import { getSequelize } from "./common/config/db";
 
-const app = express();
+const app: Application = express();
+
 app.use(express.json());
+app.use(express.urlencoded({extended :true}));
 
-app.get("/users", async (req : Request, res : Response) => {
-  try {
-    const users = await User.findAll();
-    res.json(users);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Database error" });
-  }
-});
+const sequelize = getSequelize();
+async() => await sequelize.sync();
 
-module.exports = app;
+app.use('/auth',auth)
+app.use("/users", user);
+
+export default app;

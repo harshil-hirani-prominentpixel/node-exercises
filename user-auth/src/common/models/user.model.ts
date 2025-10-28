@@ -8,14 +8,14 @@ const sequelize = getSequelize();
 interface IUserCreationAttributes extends Optional<IUser, 'id' | 'createdAt' | 'updatedAt'> {}
 
 export class User extends Model<IUser, IUserCreationAttributes> implements IUser {
-    public id!: number;
-    public name!: string;
-    public email!: string;
-    public password!: string;
-    public isActive!: boolean;
-    public isAdmin!: boolean; 
-    public readonly createdAt!: Date;
-    public readonly updatedAt!: Date;
+    declare id: number;
+    declare name: string;
+    declare email: string; 
+    declare password: string;
+    declare isActive: boolean;
+    declare isAdmin: boolean; 
+    declare readonly createdAt: Date;
+    declare readonly updatedAt: Date;
 }
 
 User.init(
@@ -62,4 +62,3 @@ User.init(
         timestamps : true,
     }
 );
-

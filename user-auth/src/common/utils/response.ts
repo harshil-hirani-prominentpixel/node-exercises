@@ -1,11 +1,15 @@
-import { APIGatewayProxyResult } from 'aws-lambda';
+import { Response } from "express";
 
-export const success = <T>(data : T, statusCode = 200) : APIGatewayProxyResult => ({
-    statusCode,
-    body : JSON.stringify({ success : true, data }),
-});
+export const success = (res: Response, data: unknown) => {
+  return res.status(200).json({
+    success: true,
+    data,
+  });
+};
 
-export const error = (message : string, statusCode = 500 ) : APIGatewayProxyResult => ({
-    statusCode,
-    body : JSON.stringify({ success : false, message }),
-});
+export const error = (res: Response, message: string) => {
+  return res.status(500).json({
+    success: false,
+    message,
+  });
+};

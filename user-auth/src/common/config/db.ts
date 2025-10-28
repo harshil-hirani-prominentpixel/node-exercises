@@ -1,22 +1,16 @@
 import { Sequelize } from "sequelize";
+import dotenv from "dotenv";
 
-let sequelize : Sequelize;
+dotenv.config();
 
-export const getSequelize = () : Sequelize => {
-    if (!sequelize ) {
-        sequelize = new Sequelize(
-            process.env.DB_NAME as string,
-            process.env.DB_USER as string,
-            process.env.DB_PASSWORD as string,
-            {
-                host : process.env.DB_HOST,
-                dialect : 'postgres',
-                logging: false,
-                pool : {
-                    max : 5, min :0, idle : 10000
-                },
-            }
-        );
+let sequelize: Sequelize | null = null;
+
+export const getSequelize = (): Sequelize => {
+  if (!sequelize) {
+    if (!process.env.DB_URL) {
+      throw new Error("DB_URL is missing!");
     }
-    return sequelize;
-} 
+    sequelize = new Sequelize(process.env.DB_URL, { dialect: "postgres", logging:false });
+  }
+  return sequelize;
+};

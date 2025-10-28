@@ -17,9 +17,8 @@ functions:
   api:
     handler: handler.handler
     events:
-      - httpApi:
-          path: /{proxy+}
-          method: ANY
+      - httpApi: "*"
+         
 
 plugins:
   - serverless-offline 

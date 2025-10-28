@@ -1,97 +1,104 @@
-import { message } from './../../node_modules/aws-sdk/clients/customerprofiles.d';
-import { APIGatewayEvent, APIGatewayProxyResult } from "aws-lambda";
-import { success, error } from '../../src/common/utils/response';
+import { Request, Response } from "express";
 import { getSequelize } from "../common/config/db";
 import { IUser } from "../common/types/user.type";
-import { getAllUsers } from '../services/user.services';
+import { error, success } from '../common/utils/response';
+import {
+  createUser,
+  deleteUser,
+  getAllUsers,
+  getUserById,
+  updateUser,
+} from "../services/user.services";
 
-const connectDB = async() => {
-    const sequelize = getSequelize();
-    await sequelize.authenticate();
-    await sequelize.sync();
+const connectDB = async () => {
+  const sequelize = getSequelize();
 };
 
-export const createUserHandler = async ( event : APIGatewayEvent) : Promise<APIGatewayProxyResult> => {
-    if (!event.body) return error('Missing body', 400);
-    await connectDB();
+export const createUserController = async (req: Request, res: Response) => {
+  await connectDB();
 
-    try { 
-        const body = JSON.parse(event.body) as Partial<IUser>;
-        if ( !body.name || !body.email || !body.password ) return error('Name, email, password required', 400);
+  try {
+    const body = req.body as Partial<IUser>;
+    if (!body.name || !body.email || !body.password)
+      return error(res, "Name, email, and password required");
 
-        const user = await createUser({
-            name : body.name,
-            email : body.email,
-            password : body.password,
-            isActive : body.isActive ??  true,
-            isAdmin : body.isAdmin ??  false,
-        });
+    const user = await createUser({
+      name: body.name,
+      email: body.email,
+      password: body.password,
+      isActive: body.isActive ?? true,
+      isAdmin: body.isAdmin ?? false,
+    });
 
-        return success({
-            id : user.id,
-            name : user.name,
-            email : user.email,
-            isActive : user.isActive,
-            isAdmin : user.isAdmin,
-            createdAt : user.createdAt,
-        }, 201);
-    } catch (err) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        return error(message); 
-    }
+    return success(
+      res,
+      {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        isActive: user.isActive,
+        isAdmin: user.isAdmin,
+        createdAt: user.createdAt,
+      }
+    );
+  } catch (err) {
+    return error(res, err instanceof Error ? err.message : "Unknown error");
+  }
 };
 
-export const getUsersHandler  = async () : Promise<APIGatewayProxyResult> => {
-    await connectDB();
-    try{
-        const users = await getAllUsers();
-        return success(users);
-    } catch (err) {
-        return error(err instanceof Error ? err.message : 'Unknown error');
-    }
+export const getUsersController = async (_req: Request, res: Response) => {
+  await connectDB();3
+  try {
+    const users = await getAllUsers();
+    return success(res, users);
+  } catch (err) {
+    return error(res, err instanceof Error ? err.message : "Unknown error");
+  }
 };
 
-export const getUserByIdHandler = async ( event : APIGatewayEvent) : Promise<APIGatewayProxyResult> => {
-    await connectDB();
+export const getUserByIdController = async (req: Request, res: Response) => {
+  await connectDB();
 
-    const id = event.pathParameters?.id;
-    if (!id) return error('Missing user ID', 400);
+  const id = req.params.id;
+  if (!id) return error(res, "Missing user ID");
 
-    try {
-        const user = await getUserById(id);
-        if ( !user ) return error('User not found', 404);
-        return success(user);
-    } catch(err) {
-        return error(err instanceof Error ? err.message : 'Unknown error');
-    }
+  try {
+    const user = await getUserById(id);
+    if (!user) return error(res, "User not found");
+    return success(res, user);
+  } catch (err) {
+    return error(res, err instanceof Error ? err.message : "Unknown error");
+  }
 };
 
-export const updateUserHandler = async ( event : APIGatewayEvent) : Promise<APIGatewayProxyResult> => {
-    await connectDB();
-    const id  = event.pathParameters?.id;
-    if (!id) return error('Missing user ID', 400);
-    if (!event.body) return error('Missing body', 400);
+export const updateUserController = async (req: Request, res: Response) => {
+  await connectDB();
 
-    try {
-        const body = JSON.parse(event.body) as Partial<IUser>;
-        const user =  await updateUser(id, body);
-        if(!user) return error('User not found', 404);
-        return success(user);
-    } catch(err) {
-        return error(err instanceof Error ? err.message : 'Unknown error');
-    }
+  const id = req.params.id;
+  if (!id) return error(res, "Missing user ID");
+  if (!req.body) return error(res, "Missing body");
+
+  try {
+    const body = req.body as Partial<IUser>;
+    const user = await updateUser(id, body);
+    if (!user) return error(res, "User not found");
+    return success(res, user);
+  } catch (err) {
+    return error(res, err instanceof Error ? err.message : "Unknown error");
+  }
 };
 
-export const deleteUserHandler = async( event : APIGatewayEvent) : Promise<APIGatewayProxyResult> => {
-    await connectDB();
-    const id = event.pathParameters?.id;
-    if (!id) return error('Missing user ID', 400);
+export const deleteUserController = async (req: Request, res: Response) => {
+  await connectDB();
 
-    try{
-        const deleted = await deleteUser(id);
-        if (!deleted) return error('User not found', 404);
-        return success({ message : 'User deleted Successfully' });
-    } catch(err) {
-        return error(err instanceof Error ? err.message : 'Unknown error' );
-    }
+  const id = req.params.id;
+  if (!id) return error(res, "Missing user ID");
+
+  try {
+    const deleted = await deleteUser(id);
+    if (!deleted) return error(res, "User not found");
+    return success(res, { message: "User deleted successfully" });
+  } catch (err) {
+    return error(res, err instanceof Error ? err.message : "Unknown error");
+  }
 };
